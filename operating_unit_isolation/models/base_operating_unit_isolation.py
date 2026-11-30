@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo import api, models
+from odoo.osv import expression
 
 
 class BaseOperatingUnitIsolation(models.AbstractModel):
@@ -53,12 +54,14 @@ class BaseOperatingUnitIsolation(models.AbstractModel):
                                 filter_ou = parent_record.get("operating_unit_id")
 
                     if filter_ou:
-                        domain = list(domain) if domain else []
-                        domain.extend(
+                        domain = expression.AND(
                             [
-                                "|",
-                                (ou_field, "=", False),
-                                (ou_field, "in", [filter_ou]),
+                                domain or [],
+                                [
+                                    "|",
+                                    (ou_field, "=", False),
+                                    (ou_field, "in", [filter_ou]),
+                                ],
                             ]
                         )
 
