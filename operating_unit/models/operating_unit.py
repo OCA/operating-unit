@@ -27,6 +27,7 @@ class OperatingUnit(models.Model):
         "user_id",
         "Users Allowed",
     )
+    user_count = fields.Integer(compute="_compute_user_count")
 
     _sql_constraints = [
         (
@@ -56,3 +57,14 @@ class OperatingUnit(models.Model):
     def write(self, vals):
         self.env.registry.clear_cache()
         return super().write(vals)
+
+    @api.depends("user_ids")
+    def _compute_user_count(self):
+        for ou in self:
+            ou.user_count = len(ou.user_ids)
+
+    def button_open_linked_users(self):
+        self.ensure_one()
+        action = self.env["ir.actions.actions"]._for_xml_id("base.action_res_users")
+        action["domain"] = [("id", "in", self.user_ids.ids)]
+        return action
