@@ -7,6 +7,7 @@ from odoo import api, fields, models
 
 class OperatingUnit(models.Model):
     _name = "operating.unit"
+    _inherit = ["mail.thread"]
     _description = "Operating Unit"
     _rec_names_search = ["name", "code"]
 
