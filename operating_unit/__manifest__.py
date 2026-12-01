@@ -13,6 +13,7 @@
     "category": "Generic",
     "depends": [
         "base",
+        "mail",
     ],
     "license": "LGPL-3",
     "data": [
