@@ -8,6 +8,7 @@ import {session} from "@web/session";
 import {user} from "@web/core/user";
 
 const OU_COOKIE = "ou_id";
+const OU_ALL = "all";
 
 export const operatingUnitService = {
     start() {
@@ -38,7 +39,7 @@ export const operatingUnitService = {
         }
 
         cookie.set(OU_COOKIE, currentOUId || "");
-        user.updateContext({current_operating_unit_id: currentOUId || false});
+        user.updateContext({current_operating_unit_id: currentOUId || OU_ALL});
 
         return {
             get currentOperatingUnitId() {
@@ -52,7 +53,7 @@ export const operatingUnitService = {
             },
             setOperatingUnit(ouId) {
                 cookie.set(OU_COOKIE, ouId || "");
-                user.updateContext({current_operating_unit_id: ouId || false});
+                user.updateContext({current_operating_unit_id: ouId || OU_ALL});
                 router.pushState({}, {reload: true});
             },
         };

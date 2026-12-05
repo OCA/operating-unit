@@ -18,8 +18,11 @@ class IrRule(models.Model):
         ou_ids = self.env.user.operating_units().ids
         if "current_operating_unit_id" in context:
             ou_id = context["current_operating_unit_id"]
-            # Reject malicious OU injection via RPC context.
-            if ou_id not in ou_ids:
+            if ou_id == "all":
+                # Explicit "show all OUs" sentinel set by the OU switcher service
+                ou_id = False
+            elif ou_id not in ou_ids:
+                # Reject malicious OU injection via RPC context
                 ou_id = self.env.user.default_operating_unit_id.id
         else:
             ou_id = self.env.user.default_operating_unit_id.id
