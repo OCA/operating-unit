@@ -18,9 +18,10 @@ class IrActionsActWindow(models.Model):
 
         context = self.env.context
         if "current_operating_unit_id" in context:
-            user_ou = self.env["operating.unit"].browse(
-                context["current_operating_unit_id"]
-            )
+            ou_id = context["current_operating_unit_id"]
+            if ou_id == "all":
+                return result
+            user_ou = self.env["operating.unit"].browse(ou_id)
         else:
             user_ou = self.env["res.users"]._get_default_operating_unit()
         if not user_ou:

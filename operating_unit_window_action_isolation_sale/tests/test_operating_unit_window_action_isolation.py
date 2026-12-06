@@ -1,4 +1,4 @@
-# Copyright (C) 2016-2027 CIT Services
+# Copyright (C) 2026 CIT Services
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from ast import literal_eval
@@ -143,6 +143,21 @@ class TestOperatingUnitWindowActionIsolation(TransactionCase):
         values = (
             self.action_without_domain.with_user(self.user_without_default_ou)
             .with_context(current_operating_unit_id=False)
+            .read()[0]
+        )
+        self.assertFalse(values.get("domain"))
+
+    def test_clear_operating_unit_no_domain(self):
+        """
+        Clearing the OU in the switcher must not inject an OU domain.
+
+        The switcher sends the string "all" as current_operating_unit_id when
+        the user clicks "Clear Operating Unit". The read() method must return
+        early without attempting to browse that value as a database id.
+        """
+        values = (
+            self.action_without_domain.with_user(self.user_a)
+            .with_context(current_operating_unit_id="all")
             .read()[0]
         )
         self.assertFalse(values.get("domain"))
