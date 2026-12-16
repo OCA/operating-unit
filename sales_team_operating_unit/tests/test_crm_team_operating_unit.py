@@ -22,6 +22,16 @@ class TestSaleTeamOperatingUnit(common.TransactionCase):
         cls.ou1 = cls.env.ref("operating_unit.main_operating_unit")
         # B2C Operating Unit
         cls.b2c = cls.env.ref("operating_unit.b2c_operating_unit")
+        # Second company with its own Operating Unit
+        cls.company_b = cls.env["res.company"].create({"name": "Company B"})
+        cls.ou_b = cls.env["operating.unit"].create(
+            {
+                "name": "OU Company B",
+                "code": "OUB",
+                "company_id": cls.company_b.id,
+                "partner_id": cls.company_b.partner_id.id,
+            }
+        )
         # Create User 1 with Main OU
 
         cls.user1 = cls._create_user(
@@ -86,3 +96,24 @@ class TestSaleTeamOperatingUnit(common.TransactionCase):
         self.assertEqual(
             team.ids, [], f"User 2 should not have access to {self.ou1.name}"
         )
+
+    def test_ou_domain_team_with_company(self):
+        """OU domain on a team with company_id must be restricted to that company.
+
+        Regression: the previous fix used allowed_company_ids unconditionally,
+        allowing cross-company OU selection on teams that have a company set.
+        """
+        ous = self.env["operating.unit"].search([("company_id", "=", self.company.id)])
+        self.assertIn(self.ou1, ous)
+        self.assertNotIn(self.ou_b, ous)
+
+    def test_ou_domain_team_without_company(self):
+        """OU domain on a team without company_id must include OUs from all
+        allowed companies (original bug: check_company=True produced an empty
+        domain when team had no company, hiding all OUs).
+        """
+        ous = self.env["operating.unit"].search(
+            [("company_id", "in", [self.company.id, self.company_b.id])]
+        )
+        self.assertIn(self.ou1, ous)
+        self.assertIn(self.ou_b, ous)

@@ -12,8 +12,9 @@ class CrmTeam(models.Model):
         "operating.unit",
         default=lambda self: self.env["res.users"]._get_default_operating_unit(),
         domain=(
-            "['|', ('company_id', '=', False),"
-            " ('company_id', 'in', allowed_company_ids)]"
+            "[('company_id', '=', company_id)]"
+            " if company_id"
+            " else [('company_id', 'in', allowed_company_ids)]"
         ),
     )
 
