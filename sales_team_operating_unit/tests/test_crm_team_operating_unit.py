@@ -2,6 +2,7 @@
 # Copyright 2017-TODAY Serpent Consulting Services Pvt. Ltd.
 #   (<http://www.serpentcs.com>)
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
+from odoo.exceptions import ValidationError
 from odoo.tests import Form, common
 
 
@@ -117,3 +118,14 @@ class TestSaleTeamOperatingUnit(common.TransactionCase):
         )
         self.assertIn(self.ou1, ous)
         self.assertIn(self.ou_b, ous)
+
+    def test_check_operating_unit_company(self):
+        """Creating a team with an OU from a different company must raise."""
+        with self.assertRaises(ValidationError):
+            self.crm_team_model.create(
+                {
+                    "name": "Cross-company team",
+                    "company_id": self.company.id,
+                    "operating_unit_id": self.ou_b.id,
+                }
+            )
