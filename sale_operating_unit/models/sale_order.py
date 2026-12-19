@@ -24,7 +24,7 @@ class SaleOrder(models.Model):
         for sale in self:
             if sale.team_id and sale.team_id.operating_unit_id:
                 sale.operating_unit_id = sale.team_id.operating_unit_id
-            else:
+            elif not sale.operating_unit_id:
                 sale.operating_unit_id = self.env[
                     "res.users"
                 ]._get_default_operating_unit()

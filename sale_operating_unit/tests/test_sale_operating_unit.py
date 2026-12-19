@@ -191,7 +191,7 @@ class TestSaleOperatingUnit(OperatingUnitCommon):
         operating unit in sale order."""
         team_ou1 = self._create_sale_team(self.user1.id, self.ou1)
         team_b2c = self._create_sale_team(self.user2.id, self.b2c)
-        sale_order = self.sale_model.create(
+        sale_order = self.sale_model.with_user(self.user1.id).create(
             {
                 "partner_id": self.customer.id,
                 "team_id": team_ou1.id,
@@ -200,18 +200,24 @@ class TestSaleOperatingUnit(OperatingUnitCommon):
         self.assertEqual(sale_order.operating_unit_id, self.ou1)
         sale_order.team_id = team_b2c.id
         self.assertEqual(sale_order.operating_unit_id, self.b2c)
-
-    def test_compute_operating_unit_id_shared_team(self):
-        """Test that a shared team (no OU) falls back to the user default OU."""
-        shared_team = self._create_sale_team(self.user1.id, self.ou1)
-        shared_team.operating_unit_id = False
-        sale_order = self.sale_model.with_user(self.user1.id).create(
-            {
-                "partner_id": self.customer.id,
-                "team_id": shared_team.id,
-            }
+        # Switching to a shared team should keep the OU if set
+        # and fall back the user's default OU if not set
+        team_b2c.operating_unit_id = False
+        sale_order.team_id = team_b2c.id
+        self.assertEqual(
+            sale_order.operating_unit_id,
+            self.b2c,
+            "OU must not be reset when switching to a shared team",
         )
-        self.assertEqual(sale_order.operating_unit_id, self.ou1)
+        sale_order.operating_unit_id = False
+        sale_order.team_id = team_b2c.id
+        self.assertEqual(
+            sale_order.operating_unit_id,
+            self.env["res.users"]
+            .with_user(self.user1.id)
+            ._get_default_operating_unit(),
+            "OU must fall back to user's default when no OU is set",
+        )
 
     def test_compute_team_id(self):
         """Test that sales team resets if its operating unit does not match."""
