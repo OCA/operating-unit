@@ -189,15 +189,35 @@ class TestSaleOperatingUnit(OperatingUnitCommon):
     def test_compute_operating_unit_id(self):
         """Test that changing the sales team updates the
         operating unit in sale order."""
-        sale_order = self.sale_model.create(
+        team_ou1 = self._create_sale_team(self.user1.id, self.ou1)
+        team_b2c = self._create_sale_team(self.user2.id, self.b2c)
+        sale_order = self.sale_model.with_user(self.user1.id).create(
             {
                 "partner_id": self.customer.id,
-                "team_id": self.sale_team_ou1.id,
+                "team_id": team_ou1.id,
             }
         )
         self.assertEqual(sale_order.operating_unit_id, self.ou1)
-        sale_order.team_id = self.sale_team_b2c.id
+        sale_order.team_id = team_b2c.id
         self.assertEqual(sale_order.operating_unit_id, self.b2c)
+        # Switching to a shared team should keep the OU if set
+        # and fall back the user's default OU if not set
+        team_b2c.operating_unit_id = False
+        sale_order.team_id = team_b2c.id
+        self.assertEqual(
+            sale_order.operating_unit_id,
+            self.b2c,
+            "OU must not be reset when switching to a shared team",
+        )
+        sale_order.operating_unit_id = False
+        sale_order.team_id = team_b2c.id
+        self.assertEqual(
+            sale_order.operating_unit_id,
+            self.env["res.users"]
+            .with_user(self.user1.id)
+            ._get_default_operating_unit(),
+            "OU must fall back to user's default when no OU is set",
+        )
 
     def test_compute_team_id(self):
         """Test that sales team resets if its operating unit does not match."""
