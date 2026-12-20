@@ -46,6 +46,7 @@ class TestOperatingUnitSwitcher(OperatingUnitCommon):
         """
         'all' sentinel clears the OU filter — user sees all his allowed OUs
         """
+        ou_ids = self.user3.operating_unit_ids.ids
         ctx = (
             self.env["ir.rule"]
             .with_user(self.user3)
@@ -54,14 +55,15 @@ class TestOperatingUnitSwitcher(OperatingUnitCommon):
         )
         self.assertFalse(ctx["operating_unit_id"])
         self.assertEqual(
-            sorted(ctx["operating_unit_ids"]),
-            sorted((self.b2c | self.b2b).ids),
+            set(ctx["operating_unit_ids"]),
+            set(ou_ids),
         )
 
     def test_eval_context_injection_guard(self):
         """
-        An OU the user cannot access is rejected; default OU is used instead.
+        An OU the user cannot access is rejected; keep allowed OUs.
         """
+        ou_ids = self.user3.operating_unit_ids.ids
         ctx = (
             self.env["ir.rule"]
             .with_user(self.user3)
@@ -69,24 +71,24 @@ class TestOperatingUnitSwitcher(OperatingUnitCommon):
             ._eval_context()
         )
         self.assertEqual(ctx["operating_unit_id"], self.b2c.id)
-        self.assertEqual(ctx["operating_unit_ids"], [self.b2c.id])
+        self.assertEqual(set(ctx["operating_unit_ids"]), set(ou_ids))
 
     def test_eval_context_key_absent_with_default(self):
         """
-        No context key → default_operating_unit_id is used as the active OU.
+        No context key → operating_unit_ids is the full allowed set (base module
+        behaviour preserved); operating_unit_id is the user's default OU.
         """
+        ou_ids = self.user3.operating_unit_ids.ids
         ctx = self.env["ir.rule"].with_user(self.user3)._eval_context()
         self.assertEqual(ctx["operating_unit_id"], self.b2c.id)
-        self.assertEqual(ctx["operating_unit_ids"], [self.b2c.id])
+        self.assertEqual(set(ctx["operating_unit_ids"]), set(ou_ids))
 
     def test_eval_context_key_absent_no_default(self):
         """
         No context key, user with no default OU → user sees all their assigned OUs.
         """
         self.user3.default_operating_unit_id = False
+        ou_ids = self.user3.operating_unit_ids.ids
         ctx = self.env["ir.rule"].with_user(self.user3)._eval_context()
         self.assertFalse(ctx["operating_unit_id"])
-        self.assertEqual(
-            sorted(ctx["operating_unit_ids"]),
-            sorted((self.b2c | self.b2b).ids),
-        )
+        self.assertEqual(set(ctx["operating_unit_ids"]), set(ou_ids))
