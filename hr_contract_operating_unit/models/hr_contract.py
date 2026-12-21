@@ -8,7 +8,6 @@ from odoo import fields, models
 
 
 class HrContract(models.Model):
-
     _inherit = "hr.contract"
 
     operating_unit_id = fields.Many2one(

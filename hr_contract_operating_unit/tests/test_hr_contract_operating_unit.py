@@ -9,7 +9,7 @@ from odoo.tests import common
 
 class TestHrContractOperatingUnit(common.TransactionCase):
     def setUp(self):
-        super(TestHrContractOperatingUnit, self).setUp()
+        super().setUp()
 
         self.res_users_model = self.env["res.users"]
         self.hr_contract_model = self.env["hr.contract"]
@@ -100,5 +100,5 @@ class TestHrContractOperatingUnit(common.TransactionCase):
             )
         )
         self.assertEqual(
-            record.ids, [], "User 2 should not have access to " "OU %s" % self.ou1.name
+            record.ids, [], "User 2 should not have access to OU %s" % self.ou1.name
         )
