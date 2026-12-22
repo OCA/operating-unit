@@ -6,14 +6,14 @@
 
 {
     "name": "HR Contract Operating Unit",
-    "version": "15.0.1.0.1",
+    "version": "19.0.1.0.0",
     "license": "LGPL-3",
     "author": "Forgeflow S.L., "
     "Serpent Consulting Services Pvt. Ltd.,"
     "Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/operating-unit",
     "category": "Generic Modules/Human Resources",
-    "depends": ["hr_contract", "operating_unit"],
-    "data": ["views/hr_contract_view.xml", "security/hr_contract_security.xml"],
+    "depends": ["hr", "operating_unit"],
+    "data": ["views/hr_version_views.xml", "security/hr_version_security.xml"],
     "installable": True,
 }
